@@ -748,7 +748,9 @@ function useRingClock() {
     if (!ringLoop) {
       ringProgress.setValue(0);
       ringLoop = Animated.loop(
-        Animated.timing(ringProgress, { toValue: 1, duration: RING_PERIOD_MS, easing: Easing.linear, useNativeDriver: Platform.OS !== "web" }),
+        // Not an interaction: an endless loop that counts as one keeps InteractionManager
+        // busy, and FlatList's batched row updates wait for it (all of them, app-wide on web).
+        Animated.timing(ringProgress, { toValue: 1, duration: RING_PERIOD_MS, easing: Easing.linear, useNativeDriver: Platform.OS !== "web", isInteraction: false }),
       );
       ringLoop.start();
     }
@@ -790,8 +792,8 @@ function SkeletonRows({ colors }: { colors: Colors }) {
     const native = Platform.OS !== "web";
     const animation = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 1000, useNativeDriver: native }),
-        Animated.timing(pulse, { toValue: 0, duration: 1000, useNativeDriver: native }),
+        Animated.timing(pulse, { toValue: 1, duration: 1000, useNativeDriver: native, isInteraction: false }),
+        Animated.timing(pulse, { toValue: 0, duration: 1000, useNativeDriver: native, isInteraction: false }),
       ]),
     );
     animation.start();

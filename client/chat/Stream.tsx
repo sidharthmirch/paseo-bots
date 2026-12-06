@@ -385,7 +385,11 @@ export function ChatStream({ colors, chat, api, agentId, compact, platform, type
         onContentSizeChange={onContentSizeChange}
         onLayout={onLayout}
         maintainVisibleContentPosition={platform === "ios" ? { minIndexForVisible: 0, autoscrollToTopThreshold: 0 } : undefined}
-        initialNumToRender={12}
+        // On web the list is oldest-first, so a 12-item initial window leaves the newest turn
+        // unrendered until VirtualizedList's batched update runs. That update waits on
+        // InteractionManager, which a running JS animation can starve. Render the whole
+        // loaded window instead; history is already paged in whole turns.
+        initialNumToRender={inverted ? 12 : Math.max(12, data.length)}
         windowSize={10}
         removeClippedSubviews={false}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
